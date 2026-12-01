@@ -1,0 +1,22 @@
+Municípios na análise: 5535 (excluídos 35 sem produção agrícola)
+Contiguidade rainha: média de 5.92 vizinhos; ilhas sem vizinho: 2
+Ilhas ligadas ao vizinho mais próximo (k=1)
+I de Moran — % commodities: I = 0.791; p = 0.001
+I de Moran — índice de vulnerabilidade: I = 0.884; p = 0.001
+I de Moran bivariado — % commodities x vulnerabilidade dos vizinhos: I = -0.318; p = 0.001
+LISA bivariado (p<0,05): {'Não significativo': 2723, 'Baixo-Alto': 1228, 'Alto-Baixo': 800, 'Baixo-Baixo': 520, 'Alto-Alto': 264}
+Alto-Alto por UF: {'MA': 69, 'PI': 53, 'BA': 30, 'PE': 24, 'SE': 23, 'AL': 18, 'PB': 11, 'PA': 7}
+Alto-Alto com menos de 50 mil habitantes: 240 de 264
+Grupos (todos):
+                                 municipios  vp_per_capita_mediana  ivul_media  pct_ate_quarto_sm_mediana  renda_mediana_pc
+tipo_producao                                                                                                              
+Especializado em commodities           1634              18773.081       0.387                       6.84           1117.96
+Misto / outros                          745              15903.576       0.410                       8.55           1000.00
+Predomínio de alimentos da mesa        3156               1711.464       0.497                      18.78            650.00
+Grupos (< 50 mil hab.):
+                                 municipios  vp_per_capita_mediana  ivul_media  pct_ate_quarto_sm_mediana
+tipo_producao                                                                                            
+Especializado em commodities           1472              20978.112       0.389                      6.855
+Misto / outros                          672              17801.341       0.413                      8.840
+Predomínio de alimentos da mesa        2762               2022.893       0.507                     20.200
+Correlação de Spearman (% commodities x IVUL): -0.340

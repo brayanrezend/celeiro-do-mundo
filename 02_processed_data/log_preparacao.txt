@@ -1,0 +1,13 @@
+PAM: 1,435,512 linhas; símbolos: 947464 '-' (zero), 278914 sem dado
+Malha: 5570 polígonos; CRS de origem: EPSG:4326
+Geometrias inválidas na malha: 3
+  1303007: Self-intersection[-59.2634 0.2635]
+  2301901: Self-intersection[-39.4451000239759 -7.57249527275876]
+  5105150: Self-intersection[-59.7744227028512 -12.3409806298627]
+Após make_valid: inválidas = 0; polígonos = 5570
+Join por cod_ibge: 5570 correspondências; sem par na malha: 0; sem par nas tabelas: 0
+Área total em Policônica (EPSG:5880): 8,593,180 km² (não preserva área)
+Área total em Albers de áreas iguais: 8,497,220 km²
+Municípios sem produção agrícola registrada: 35
+Municípios com IVUL ausente: 0
+{'Predomínio de alimentos da mesa': 3156, 'Especializado em commodities': 1634, 'Misto / outros': 745, 'Sem produção agrícola': 35}

@@ -1,0 +1,8 @@
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+# 80 MB: recriado pelo script 03_scripts/01_download_pam.py
+01_raw_data/pam_5457_valor_producao_2023_2025.csv
+# PDFs de terceiros: ficam só na máquina local (links em referencias/README.md)
+referencias/pdfs/

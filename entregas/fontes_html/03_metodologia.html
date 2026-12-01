@@ -1,0 +1,129 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Entrega 3 - Preparação e metodologia</title>
+<style>
+@page{size:A4;margin:12mm 15mm}
+*{box-sizing:border-box}
+body{font-family:"Helvetica Neue",Arial,sans-serif;font-size:9.4pt;line-height:1.38;color:#1d1d1f;margin:0;text-align:justify}
+h1{font-size:13.5pt;margin:0 0 1.2mm;color:#2f4a1e;text-align:left}
+.sub{font-size:10.5pt;color:#2f4a1e;margin:0 0 2mm;font-style:italic;text-align:left}
+.meta{font-size:8.5pt;color:#444;border-bottom:1.5px solid #6b8f3e;padding-bottom:2mm;margin-bottom:2.6mm;text-align:left}
+h2{font-size:11pt;margin:3.4mm 0 1.2mm;color:#2f4a1e;break-after:avoid}
+h3{font-size:9.7pt;margin:2.4mm 0 .8mm;break-after:avoid}
+p{margin:0 0 1.5mm}
+ul{margin:0 0 1.5mm;padding-left:4.5mm} li{margin-bottom:.6mm}
+table{break-inside:avoid;border-collapse:collapse;width:100%;font-size:8.4pt;margin:1mm 0 2mm;text-align:left}
+th,td{border:1px solid #cfd9c4;padding:.9mm 1.6mm;vertical-align:top} th{background:#eef3e7}
+td.n{text-align:right}
+figure{margin:1.5mm 0 2.5mm;text-align:center;break-inside:avoid}
+figure img{max-width:100%;border:1px solid #ccc}
+figcaption{font-size:8pt;color:#555;text-align:left;margin-top:.8mm}
+pre{font-family:Menlo,monospace;font-size:7.6pt;background:#f6f8f3;border:1px solid #dfe6d6;padding:1.8mm 2.5mm;margin:1mm 0 2mm;white-space:pre-wrap;text-align:left}
+.box{break-inside:avoid;background:#f0f5ea;border-left:3px solid #6b8f3e;padding:1.7mm 3mm;margin:1.4mm 0 1.8mm}
+.duo{display:flex;gap:4mm;align-items:flex-start}.duo figure{flex:1}
+.pb{page-break-before:always}
+code{font-family:Menlo,monospace;font-size:8.2pt}
+</style></head><body>
+<h1>Trabalho Orientado – Entrega 3: Preparação dos dados e metodologia analítica</h1>
+<p class="sub">“Celeiro do mundo, prato vazio”: produzir muito alimento garante que a população local coma bem?</p>
+<div class="meta">PUC Minas · Especialização em Engenharia de Dados · Gerenciamento de Dados Geoespaciais · Prof. Rafael Lara Mazoni Andrade<br>
+<b>Integrantes:</b> Brayan Rezende, Virgilio de Araujo, Eduardo Atente e Pablo Luiz</div>
+
+<p>Todo o fluxo foi automatizado em quatro scripts Python, organizados na pasta de reprodutibilidade (<code>01_raw_data</code>, <code>02_processed_data</code>, <code>03_scripts</code> e <code>04_outputs</code>). A preparação e a análise usam geopandas e libpysal no ambiente Python do QGIS 4.2. A unidade de análise é o <b>município</b>, com os 5.570 municípios do Brasil.</p>
+<table>
+<tr><th>Base</th><th>Fonte</th><th>Uso no projeto</th></tr>
+<tr><td>Produção Agrícola Municipal, tabela 5457</td><td>IBGE, API SIDRA</td><td>Valor da produção de 86 produtos, média de 2023 a 2025</td></tr>
+<tr><td>Pesquisa da Pecuária Municipal, tabela 74</td><td>IBGE, API SIDRA</td><td>Valor da produção de leite e ovos, média de 2023 a 2025</td></tr>
+<tr><td>Censo 2022, tabelas 10296, 10295 e 4709</td><td>IBGE, API SIDRA</td><td>% de moradores com renda per capita até 1/4 de salário mínimo ou sem renda; renda mediana per capita; população</td></tr>
+<tr><td>Malha municipal</td><td>IBGE, API de malhas</td><td>Polígonos dos 5.570 municípios</td></tr>
+</table>
+
+<h2>d. Preparação e tratamento dos dados</h2>
+<h3>(i) Limpeza e padronização</h3>
+<ul>
+<li><b>Símbolos do IBGE:</b> nas tabelas do SIDRA, “-” significa zero absoluto e foi convertido para 0 (947.464 ocorrências). Já “...”, “..” e “X” indicam dado inexistente ou sigiloso e viraram valor ausente (278.914 ocorrências).</li>
+<li><b>Período:</b> usamos a média de 2023 a 2025 de cada produto em cada município, para suavizar quebras de safra.</li>
+<li><b>Chave única:</b> o código do município do IBGE, com 7 dígitos, foi tratado como texto em todas as bases.</li>
+<li><b>Classificação das culturas:</b> <i>commodities</i> são soja, milho em grão, algodão e cana. <i>Alimentos da mesa</i> são 42 produtos da pesquisa agrícola, como arroz, feijão, mandioca, batatas, hortaliças e frutas, mais leite e ovos. Os <i>outros</i> incluem café, cacau, fumo e trigo.</li>
+<li><b>Indicadores:</b> % de commodities e % de alimentos da mesa no valor total; valor da produção por habitante; e diversificação, medida pela entropia de Shannon da participação de cada produto.</li>
+<li><b>Índice de vulnerabilidade (IVUL):</b> é a média de dois indicadores do Censo 2022 padronizados pelo método máximo-mínimo. O primeiro é o % de moradores com renda per capita até 1/4 de salário mínimo ou sem renda. O segundo é a renda mediana per capita, invertida. O índice vai de 0 a 1, e 1 indica maior vulnerabilidade.</li>
+<li><b>Tipologia:</b> o município é “especializado em commodities” se elas somam pelo menos 50% do valor, e de “predomínio de alimentos da mesa” se estes somam pelo menos 50%. Os demais são “mistos”. Os 35 municípios sem produção agrícola registrada ficaram fora da análise.</li>
+<li><b>Integridade topológica:</b> a validação encontrou <b>3 polígonos inválidos</b> por autointerseção: Nhamundá (AM), Barbalha (CE) e Juína (MT). Eles foram corrigidos com <code>make_valid</code> antes de qualquer operação espacial. Sem essa correção, a dissolução dos estados falhava.</li>
+</ul>
+
+<h3>(ii) Projeções e sistemas de coordenadas</h3>
+<p>A malha do IBGE vem em coordenadas geográficas, no SIRGAS 2000 (EPSG:4674). Para calcular áreas, testamos duas projeções nacionais:</p>
+<ul>
+<li><b>Policônica</b> (EPSG:5880): resultou em <b>8.593.180 km²</b> para o Brasil, cerca de 1% acima da área oficial, de aproximadamente 8,51 milhões de km². O erro ocorre porque essa projeção não preserva áreas.</li>
+<li><b>Albers cônica de áreas iguais</b>, em SIRGAS 2000: resultou em <b>8.497.220 km²</b>, com diferença de cerca de 0,15%, explicada pela malha simplificada.</li>
+</ul>
+<p>Adotamos a projeção de Albers para áreas e mapas. A projeção UTM foi descartada, porque o Brasil ocupa várias zonas. O I de Moran e o LISA usam vizinhança entre polígonos, e não distâncias, então não dependem da projeção.</p>
+
+<h3>(iii) Geocodificação</h3>
+<p>Não se aplica. Todas as bases já vêm agregadas por município, e a ligação com o mapa é feita pelo código do IBGE.</p>
+
+<h3>(iv) Integração de bases</h3>
+<ul>
+<li><b>Joins por atributo:</b> as tabelas de produção agrícola, pecuária, população e renda foram unidas entre si e à malha pelo código do município. Houve <b>5.570 correspondências</b> e nenhum registro sem par.</li>
+<li><b>Overlay e dissolução:</b> os municípios foram dissolvidos pelos 2 primeiros dígitos do código para gerar os limites estaduais dos mapas.</li>
+<li><b>Matriz de vizinhança:</b> foi construída a partir da topologia dos polígonos, por contiguidade do tipo rainha, com média de 5,92 vizinhos. Os 2 municípios sem vizinhos, que são ilhas, foram ligados ao vizinho mais próximo.</li>
+</ul>
+<pre># 03_preparacao.py — trecho do join com a malha municipal
+malha = gpd.read_file("malha_municipios_BR_ibge.geojson").rename(columns={"codarea": "cod_ibge"})
+malha["geometry"] = malha.geometry.make_valid()            # corrige as 3 autointerseções
+gdf = malha.merge(df, on="cod_ibge", how="left")           # 5.570 correspondências
+gdf["area_km2"] = gdf.to_crs(ALBERS).area / 1e6            # área em projeção de áreas iguais</pre>
+
+<h2>e. Metodologia analítica: análise exploratória de dados espaciais</h2>
+<p>A técnica central é a <b>análise exploratória de dados espaciais</b>, a mesma usada por Lobo (2019) e por Pereira et al. no estado da arte. Ela tem quatro etapas:</p>
+<ol style="margin:0 0 1.5mm;padding-left:5mm">
+<li><b>Mapas temáticos e mapa bivariado:</b> mostram onde cada indicador é alto e onde os dois coincidem.</li>
+<li><b>I de Moran global:</b> mede se cada indicador forma aglomerados. Inclui a versão bivariada, que compara o % de commodities de cada município com a vulnerabilidade média dos vizinhos.</li>
+<li><b>LISA bivariado:</b> localiza os aglomerados. A significância vem de 999 permutações, com p &lt; 0,05.</li>
+<li><b>Comparação de grupos:</b> testa H1 e H2 comparando a vulnerabilidade dos perfis produtivos.</li>
+</ol>
+<figure><img src="../../04_outputs/mapa_01_indicadores.png"><figcaption><b>Figura 1.</b> % de commodities no valor da produção e índice de vulnerabilidade, por quintis. O primeiro mapa destaca o Centro-Oeste, o Sul e o Matopiba. O segundo mostra a vulnerabilidade concentrada no Norte e no Nordeste.</figcaption></figure>
+
+<div class="box"><b>Resultados do I de Moran global</b>, com 999 permutações e p = 0,001 em todos os casos:
+<ul style="margin:.6mm 0 0">
+<li><b>% de commodities:</b> I = 0,791.</li>
+<li><b>Índice de vulnerabilidade:</b> I = 0,884.</li>
+<li><b>Bivariado:</b> I = −0,318.</li>
+</ul>
+As duas variáveis são fortemente aglomeradas. No conjunto do país, municípios com mais commodities tendem a ter vizinhos <i>menos</i> vulneráveis.</div>
+
+<div class="duo">
+<figure><img src="../../04_outputs/mapa_02_bivariado.png"><figcaption><b>Figura 2.</b> Mapa bivariado por tercis. O azul-escuro indica muita commodity e muita vulnerabilidade ao mesmo tempo.</figcaption></figure>
+<figure><img src="../../04_outputs/mapa_03_lisa_bivariado.png"><figcaption><b>Figura 3.</b> LISA bivariado. Os 264 municípios Alto-Alto têm muita commodity e vizinhança vulnerável.</figcaption></figure>
+</div>
+
+<h3>Exemplo: o que o LISA bivariado revela</h3>
+<ul>
+<li><b>Fronteira da soja:</b> 69 dos agrupamentos Alto-Alto estão no Maranhão e 53 no Piauí. No Maranhão, a soja é a principal commodity em 63 municípios. Buriti (MA), por exemplo, tem 96,7% do valor da produção em commodities e 54,5% dos moradores com renda per capita até 1/4 de salário mínimo.</li>
+<li><b>Zona canavieira:</b> há outro conjunto no litoral de Pernambuco (24), Alagoas (18) e Paraíba (11), onde a cana-de-açúcar domina.</li>
+<li><b>Municípios pequenos:</b> 240 dos 264 municípios Alto-Alto têm menos de 50 mil habitantes, o recorte em que a produção local mais pesa.</li>
+<li><b>Padrão oposto:</b> o Centro-Oeste e o Sul formam agrupamentos Alto-Baixo, com muita commodity e baixa vulnerabilidade.</li>
+</ul>
+
+<div class="duo">
+<figure><img src="../../04_outputs/grafico_04_moran_bivariado.png"><figcaption><b>Figura 4.</b> Diagrama de dispersão de Moran bivariado.</figcaption></figure>
+<figure><img src="../../04_outputs/grafico_05_boxplot_grupos.png"><figcaption><b>Figura 5.</b> Índice de vulnerabilidade por perfil produtivo.</figcaption></figure>
+</div>
+<table>
+<tr><th>Perfil produtivo</th><th class="n">Municípios</th><th class="n">Valor da produção por hab. (mediana)</th><th class="n">IVUL médio</th><th class="n">% até 1/4 SM (mediana)</th></tr>
+<tr><td>Especializado em commodities</td><td class="n">1.634</td><td class="n">R$ 18.773</td><td class="n">0,387</td><td class="n">6,8%</td></tr>
+<tr><td>Misto / outros</td><td class="n">745</td><td class="n">R$ 15.904</td><td class="n">0,410</td><td class="n">8,6%</td></tr>
+<tr><td>Predomínio de alimentos da mesa</td><td class="n">3.156</td><td class="n">R$ 1.711</td><td class="n">0,497</td><td class="n">18,8%</td></tr>
+</table>
+
+<h3>Leitura preliminar e próximos passos</h3>
+<ul>
+<li><b>H1 e H2 não se confirmam em escala nacional.</b> A correlação de Spearman entre % de commodities e vulnerabilidade é de −0,34. Os municípios de alimentos da mesa são os mais vulneráveis, mas o valor da produção por habitante deles é cerca de 11 vezes menor. Isso sugere produção de subsistência em regiões pobres, e não proteção pela diversificação.</li>
+<li><b>H3 se confirma.</b> Há aglomerados significativos de muita commodity com vizinhança vulnerável na fronteira da soja (MA e PI) e na zona canavieira do Nordeste.</li>
+<li><b>Ajustes para a versão final:</b>
+  <ul>
+  <li>Repetir o LISA dentro de cada região, para separar o efeito regional.</li>
+  <li>Usar o índice de Shannon para testar a diversificação.</li>
+  <li>Acrescentar ao índice de vulnerabilidade o Cadastro Único e a desnutrição infantil do SISVAN, que exigem download manual nos painéis do governo federal.</li>
+  <li>Sobrepor a delimitação oficial do Matopiba.</li>
+  </ul></li>
+</ul>
+</body></html>
