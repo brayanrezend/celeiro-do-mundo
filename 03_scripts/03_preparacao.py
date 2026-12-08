@@ -80,11 +80,14 @@ nota(f"Join por cod_ibge: {len(set(df['cod_ibge']) & set(malha['cod_ibge']))} co
 gdf = malha.merge(df, on="cod_ibge", how="left")
 gdf = gdf.set_crs("EPSG:4674", allow_override=True)   # malha do IBGE em SIRGAS 2000 geográfico
 
-# ---------- (ii) projeção: área em km² com projeção nacional ----------
-ALBERS = "+proj=aea +lat_0=-12 +lon_0=-54 +lat_1=-2 +lat_2=-22 +x_0=5000000 +y_0=10000000 +ellps=GRS80 +units=m +no_defs"  # Albers (áreas iguais), SIRGAS 2000
-nota(f"Área total em Policônica (EPSG:5880): {(gdf.to_crs('EPSG:5880').area/1e6).sum():,.0f} km² (não preserva área)")
-gdf["area_km2"] = gdf.to_crs(ALBERS).area / 1e6
-nota(f"Área total em Albers de áreas iguais: {gdf['area_km2'].sum():,.0f} km²")
+# ---------- (ii) sistema de coordenadas: tudo em SIRGAS 2000 geográfico (EPSG:4674) ----------
+# Nenhuma projeção é aplicada. A área é calculada direto sobre o elipsoide GRS80 do SIRGAS 2000
+# (área geodésica), o que dispensa escolher uma projeção e mantém o dado reprodutível em EPSG:4674.
+from pyproj import Geod
+GEOD = Geod(ellps="GRS80")
+gdf["area_km2"] = [abs(GEOD.geometry_area_perimeter(geom)[0]) / 1e6 for geom in gdf.geometry]
+nota(f"SRC de todas as camadas: {gdf.crs.to_string()} (SIRGAS 2000 geográfico)")
+nota(f"Área total (geodésica, elipsoide GRS80): {gdf['area_km2'].sum():,.0f} km² (área oficial do IBGE: cerca de 8,51 milhões de km²)")
 nota(f"Municípios sem produção agrícola registrada: {(gdf['tipo_producao']=='Sem produção agrícola').sum()}")
 nota(f"Municípios com IVUL ausente: {gdf['ivul'].isna().sum()}")
 nota(str(gdf["tipo_producao"].value_counts().to_dict()))

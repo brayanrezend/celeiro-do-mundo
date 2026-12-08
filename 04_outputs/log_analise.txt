@@ -1,3 +1,4 @@
+SRC: EPSG:4674
 Municípios na análise: 5535 (excluídos 35 sem produção agrícola)
 Contiguidade rainha: média de 5.92 vizinhos; ilhas sem vizinho: 2
 Ilhas ligadas ao vizinho mais próximo (k=1)
@@ -20,3 +21,11 @@ Especializado em commodities           1472              20978.112       0.389  
 Misto / outros                          672              17801.341       0.413                      8.840
 Predomínio de alimentos da mesa        2762               2022.893       0.507                     20.200
 Correlação de Spearman (% commodities x IVUL): -0.340
+Correlação de Spearman (diversificação Shannon x IVUL): 0.045
+IVUL médio por quartil de diversificação:
+                                  count   mean
+shannon                                       
+1º quartil (menos diversificado)   1384  0.460
+2º quartil                         1384  0.427
+3º quartil                         1383  0.446
+4º quartil (mais diversificado)    1384  0.478

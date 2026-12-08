@@ -11,12 +11,12 @@ from libpysal.weights.util import attach_islands
 
 R = os.path.join(os.path.dirname(__file__), "..")
 PROC, OUT = os.path.join(R, "02_processed_data"), os.path.join(R, "04_outputs")
-ALBERS = "+proj=aea +lat_0=-12 +lon_0=-54 +lat_1=-2 +lat_2=-22 +x_0=5000000 +y_0=10000000 +ellps=GRS80 +units=m +no_defs"
 rng = np.random.default_rng(42); PERM = 999
 log = []
 def nota(t): print(t); log.append(str(t))
 
-g = gpd.read_file(os.path.join(PROC, "municipios_indicadores.gpkg")).to_crs(ALBERS)
+g = gpd.read_file(os.path.join(PROC, "municipios_indicadores.gpkg"))   # SIRGAS 2000 geográfico (EPSG:4674), sem projeção
+nota(f"SRC: {g.crs.to_string()}")
 uf = g.assign(uf=g["cod_ibge"].str[:2]).dissolve("uf")[["geometry"]]
 a = g[g["pct_commodity"].notna() & g["ivul"].notna()].reset_index(drop=True)
 nota(f"Municípios na análise: {len(a)} (excluídos {len(g)-len(a)} sem produção agrícola)")
@@ -69,6 +69,10 @@ grp_peq = a[a.pequeno].groupby("tipo_producao").agg(municipios=("cod_ibge","coun
 nota("Grupos (todos):\n" + grp.to_string()); nota("Grupos (< 50 mil hab.):\n" + grp_peq.to_string())
 grp.to_csv(os.path.join(OUT, "tabela_grupos_todos.csv")); grp_peq.to_csv(os.path.join(OUT, "tabela_grupos_pequenos.csv"))
 nota(f"Correlação de Spearman (% commodities x IVUL): {a[['pct_commodity','ivul']].corr(method='spearman').iloc[0,1]:.3f}")
+# H2 — diversificação (índice de Shannon) x vulnerabilidade
+nota(f"Correlação de Spearman (diversificação Shannon x IVUL): {a[['shannon','ivul']].corr(method='spearman').iloc[0,1]:.3f}")
+qs = pd.qcut(a["shannon"], 4, labels=["1º quartil (menos diversificado)", "2º quartil", "3º quartil", "4º quartil (mais diversificado)"])
+nota("IVUL médio por quartil de diversificação:\n" + a.groupby(qs, observed=True)["ivul"].agg(["count", "mean"]).round(3).to_string())
 
 # ---------- mapas ----------
 def base(ax, titulo):
